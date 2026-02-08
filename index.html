@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INNERWORLD — Полная версия</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-wrapper">
+        
+        <!-- Стартовый экран -->
+        <div id="startScreen" class="screen active">
+            <div class="title-screen">
+                <div class="title-logo">
+                    <div class="glitch" data-text="INNERWORLD">INNERWORLD</div>
+                    <div class="subtitle">путешествие сквозь тьму к свету</div>
+                </div>
+                <div class="start-options">
+                    <button class="menu-btn" id="newGameBtn">
+                        <span class="btn-icon">▶</span> НОВАЯ ИГРА
+                    </button>
+                    <button class="menu-btn" id="continueBtn" style="display: none;">
+                        <span class="btn-icon">↻</span> ПРОДОЛЖИТЬ
+                    </button>
+                    <button class="menu-btn" id="settingsBtn">
+                        <span class="btn-icon">⚙</span> НАСТРОЙКИ
+                    </button>
+                </div>
+                <div class="footer-text">* Используйте наушники для полного погружения</div>
+            </div>
+        </div>
+
+        <!-- Экран настроек -->
+        <div id="settingsScreen" class="screen">
+            <div class="settings-container">
+                <h2>НАСТРОЙКИ</h2>
+                <div class="settings-group">
+                    <label>
+                        <input type="checkbox" id="soundToggle" checked> Звук
+                    </label>
+                    <label>
+                        <input type="range" id="volumeSlider" min="0" max="100" value="70"> Громкость
+                    </label>
+                    <label>
+                        <input type="checkbox" id="hardcoreMode"> Режим Hardcore (1 жизнь)
+                    </label>
+                </div>
+                <button class="menu-btn" id="backBtn">◀ НАЗАД</button>
+            </div>
+        </div>
+
+        <!-- Игровой экран -->
+        <div id="gameScreen" class="screen">
+            <div class="game-container">
+                
+                <!-- Верхняя панель -->
+                <div class="stats-bar">
+                    <div class="stat-group">
+                        <div class="stat-label">ИМЯ</div>
+                        <div class="stat-value" id="playerName">ХРАНИТЕЛЬ</div>
+                    </div>
+                    <div class="stat-group">
+                        <div class="stat-label">LV</div>
+                        <div class="stat-value" id="playerLevel">1</div>
+                    </div>
+                    <div class="stat-group health-group">
+                        <div class="stat-label">HP</div>
+                        <div class="health-bar-container">
+                            <div class="health-bar">
+                                <div class="health-fill" id="healthFill"></div>
+                            </div>
+                            <div class="health-text">
+                                <span id="currentHP">50</span>/<span id="maxHP">50</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-group">
+                        <div class="stat-label">✨</div>
+                        <div class="stat-value" id="lightPoints">0</div>
+                    </div>
+                    <button class="inventory-btn" id="inventoryBtn">📦</button>
+                </div>
+
+                <!-- Игровое поле -->
+                <div class="game-view">
+                    
+                    <!-- Сцена исследования -->
+                    <div id="explorationView" class="exploration-view">
+                        <canvas id="explorationCanvas"></canvas>
+                        <div class="interaction-prompt" id="interactionPrompt" style="display: none;">
+                            [Z] Взаимодействовать
+                        </div>
+                    </div>
+
+                    <!-- Боевой экран -->
+                    <div id="battleView" class="battle-view" style="display: none;">
+                        <div class="battle-header">
+                            <div class="enemy-name" id="enemyName">???</div>
+                            <div class="enemy-hp-bar">
+                                <div class="enemy-hp-fill" id="enemyHpFill"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="battle-stage">
+                            <div class="enemy-sprite" id="enemySprite"></div>
+                            <div class="battle-flavor" id="battleFlavor">* Смотрит на тебя...</div>
+                        </div>
+
+                        <!-- Арена уклонения -->
+                        <div class="dodge-arena" id="dodgeArena" style="display: none;">
+                            <div class="player-soul" id="playerSoul">❤</div>
+                        </div>
+
+                        <!-- Меню действий -->
+                        <div class="battle-menu" id="battleMenu">
+                            <div class="soul-cursor" id="soulCursor">❤</div>
+                            <div class="battle-actions" id="battleActions">
+                                <button class="battle-action" data-action="fight">
+                                    <span class="action-icon">⚔</span> БОРЬБА
+                                </button>
+                                <button class="battle-action" data-action="act">
+                                    <span class="action-icon">💬</span> ДЕЙСТВИЕ
+                                </button>
+                                <button class="battle-action" data-action="item">
+                                    <span class="action-icon">🎒</span> ПРЕДМЕТ
+                                </button>
+                                <button class="battle-action" data-action="mercy">
+                                    <span class="action-icon">✨</span> ПОЩАДА
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Подменю ACT -->
+                        <div class="submenu" id="actMenu" style="display: none;">
+                            <div class="submenu-title">ДЕЙСТВИЕ</div>
+                            <div class="submenu-options" id="actOptions"></div>
+                        </div>
+
+                        <!-- Подменю ITEM -->
+                        <div class="submenu" id="itemMenu" style="display: none;">
+                            <div class="submenu-title">ПРЕДМЕТЫ</div>
+                            <div class="submenu-options" id="itemOptions"></div>
+                        </div>
+
+                        <!-- Подменю MERCY -->
+                        <div class="submenu" id="mercyMenu" style="display: none;">
+                            <div class="submenu-title">ПОЩАДА</div>
+                            <div class="submenu-options" id="mercyOptions"></div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Диалоговое окно -->
+                <div class="dialogue-box" id="dialogueBox">
+                    <div class="dialogue-portrait" id="dialoguePortrait">🌌</div>
+                    <div class="dialogue-content">
+                        <div class="dialogue-name" id="dialogueName">ЭХО</div>
+                        <div class="dialogue-text" id="dialogueText"></div>
+                        <div class="dialogue-continue" id="dialogueContinue">▼</div>
+                    </div>
+                    <div class="dialogue-choices" id="dialogueChoices" style="display: none;"></div>
+                </div>
+
+                <!-- Панель инвентаря -->
+                <div class="inventory-panel" id="inventoryPanel" style="display: none;">
+                    <div class="inventory-header">
+                        <h3>ИНВЕНТАРЬ</h3>
+                        <button class="close-btn" id="closeInventory">✕</button>
+                    </div>
+                    <div class="inventory-grid" id="inventoryGrid"></div>
+                    <div class="item-description" id="itemDescription">
+                        Выбери предмет
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Экран Game Over -->
+        <div id="gameOverScreen" class="screen">
+            <div class="gameover-container">
+                <div class="gameover-text">ТЫ НЕ СМОГ</div>
+                <div class="gameover-subtitle">Но это не конец...</div>
+                <div class="gameover-stats" id="gameOverStats"></div>
+                <div class="gameover-options">
+                    <button class="menu-btn" id="retryBtn">↻ ПОПРОБОВАТЬ СНОВА</button>
+                    <button class="menu-btn" id="loadCheckpoint">⏮ ЗАГРУЗИТЬ ЧЕКПОИНТ</button>
+                    <button class="menu-btn" id="returnMenu">◀ В МЕНЮ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Экран победы -->
+        <div id="victoryScreen" class="screen">
+            <div class="victory-container">
+                <div class="victory-text" id="victoryText"></div>
+                <div class="victory-stats" id="victoryStats"></div>
+                <button class="menu-btn" id="continueAfterVictory">ПРОДОЛЖИТЬ ▶</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Система звуков -->
+    <div id="audioSystem" style="display: none;"></div>
+
+    <script src="game.js"></script>
+</body>
+</html>
